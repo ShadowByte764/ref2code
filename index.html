@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0b0f">
+  <meta name="description" content="Разбор видео по кадрам и техническое задание для Codex.">
+  <title>Ref2Code — из видео в промпт</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="wordmark" href="./" aria-label="Ref2Code, начало"><span class="brand-symbol" aria-hidden="true"><i></i><i></i><i></i></span>Ref<span>2</span>Code</a>
+      <div id="provider-pill" class="provider-pill" data-state="waiting"><i aria-hidden="true"></i><span id="provider-label">Проверяем модель</span></div>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="intro">
+      <h1>Из видео в промпт</h1>
+      <p>Покажи движение на примере. Ref2Code разложит ролик по кадрам и соберёт задание для твоего проекта.</p>
+    </div>
+    <nav class="steps" aria-label="Этапы работы">
+      <a href="#reference" aria-current="step"><span>1</span> Референс и идея</a>
+      <a href="#review"><span>2</span> Разбор</a>
+      <a href="#result"><span>3</span> Промпт</a>
+    </nav>
+
+    <form id="brief-form">
+      <section id="reference" class="setup" aria-label="Референс и идея">
+        <div class="reference panel">
+          <div class="panel-title"><h2>Видео-референс</h2><span class="format">MP4 · ≤ 60 с</span></div>
+          <div id="dropzone" class="dropzone">
+            <input id="file" type="file" accept=".mp4,video/mp4" aria-describedby="upload-help">
+            <label id="file-label" for="file" class="drop-content">
+              <span class="film-icon" aria-hidden="true"><span></span></span>
+              <strong>Выбрать видео</strong>
+              <span id="upload-help">или перетащить MP4 сюда</span>
+            </label>
+            <video id="video" controls playsinline preload="metadata" hidden aria-label="Предпросмотр видео"></video>
+          </div>
+          <div class="clip-meta" id="clip-meta">
+            <span id="clip-name">До 100 МБ. Вертикальные ролики подходят.</span>
+            <label for="file" id="replace" hidden>Заменить</label>
+          </div>
+          <p id="upload-message" class="message" role="status" hidden></p>
+        </div>
+        <div class="brief panel">
+          <div class="panel-title"><h2>Твоя идея</h2><span id="idea-counter" class="format" aria-hidden="true">0 / 2500</span></div>
+          <label for="idea" class="sr-only">Идея проекта</label>
+          <textarea id="idea" required maxlength="2500" rows="4" placeholder="Применить этот моушн к сайту квартир. Фон тёмный, оригинальный текст и брендинг не брать."></textarea>
+          <fieldset>
+            <legend>Что перенести</legend>
+            <div id="aspects" class="picks"></div>
+            <p id="palette-note" class="small-note" hidden>Цвета исключены по твоему брифу.</p>
+          </fieldset>
+          <details id="optional" class="optional">
+            <summary><span>Исключения и технологии</span><span class="optional-label">необязательно</span></summary>
+            <div class="optional-body">
+              <label for="exclusions">Что не брать</label>
+              <textarea rows="2" id="exclusions" maxlength="1200" placeholder="Например, цвета, градиенты, логотипы"></textarea>
+              <label for="stack">Технологии проекта</label>
+              <input type="text" id="stack" maxlength="600" placeholder="Например, Vite, React, GSAP">
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <div class="launch panel">
+        <div class="privacy">
+          <span class="privacy-symbol" aria-hidden="true"></span>
+          <div>
+            <strong id="privacy-title">Обработка видео</strong>
+            <p id="privacy-text">Проверяем, куда модель будет получать кадры.</p>
+            <label id="consent-row" class="consent" hidden><input type="checkbox" id="consent"> Разрешаю отправку кадров и брифа</label>
+            <button type="button" class="text-button" id="retry-provider" hidden>Проверить подключение</button>
+            <a class="text-button local-link" href="http://127.0.0.1:4173/" id="open-local" hidden>Открыть локальную версию</a>
+          </div>
+        </div>
+        <button id="analyze" class="button primary" type="submit" disabled>Разобрать видео <span aria-hidden="true">›</span></button>
+        <p id="analysis-message" class="message" role="status" hidden></p>
+        <progress id="progress" aria-label="Прогресс разбора" hidden></progress>
+      </div>
+    </form>
+
+    <section id="review" class="workflow-section" aria-labelledby="review-title">
+      <div class="section-heading"><h2 id="review-title">Разбор по отрезкам</h2><span id="review-count" class="format"></span></div>
+      <div id="review-empty" class="empty">Здесь появятся кадры, таймкоды и предложения по адаптации.</div>
+      <p id="review-note" class="small-note" hidden>Исправь описание и предложенные действия. Убери сцены, которые не нужны в промпте.</p>
+      <div id="review-actions" class="review-actions" hidden>
+        <button type="button" id="restore" class="text-button" hidden>Вернуть убранные отрезки</button>
+        <button type="button" id="build" class="button primary">Собрать промпт <span aria-hidden="true">›</span></button>
+      </div>
+      <div id="segments"></div>
+    </section>
+
+    <section id="result" class="workflow-section result" aria-labelledby="result-title">
+      <div class="section-heading"><h2 id="result-title">Промпт для Codex</h2><button type="button" id="copy" class="button primary" hidden>Копировать для Codex</button></div>
+      <div id="result-empty" class="empty">Собери промпт из отредактированного разбора.</div>
+      <label for="prompt" class="sr-only">Редактируемый промпт для Codex</label>
+      <textarea id="prompt" rows="15" spellcheck="false" hidden></textarea>
+      <p id="copy-message" class="message" role="status" hidden></p>
+    </section>
+  </main>
+  <footer class="footer"><span>Ref2Code</span></footer>
+</body>
+</html>
